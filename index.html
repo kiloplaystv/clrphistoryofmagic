@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#27191d">
+  <title>Hogwarts Historical Curriculum</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --ink: #27191d;
+  --panel: #301e23;
+  --line: #634931;
+  --brass: #e1ba78;
+  --cream: #f7e9ca;
+  --muted: #cbb59b;
+  --paper: #f4e8ce;
+  --paper-ink: #352623;
+  --display: Georgia, 'Times New Roman', serif;
+  --ui: system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(--ui); }
+button, input { font: inherit; }
+button, .action {
+  color: var(--cream);
+  background: #352126;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: .68rem .85rem;
+  cursor: pointer;
+}
+a { color: inherit; }
+button:hover, .action:hover { border-color: var(--brass); }
+:focus-visible { outline: 2px solid #ffdb91; outline-offset: 3px; }
+button[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: var(--ink); }
+.skip { position: absolute; left: 1rem; top: -5rem; z-index: 1; padding: .8rem; background: var(--ink); }
+.skip:focus { top: 1rem; }
+.masthead {
+  background: radial-gradient(ellipse at top, #63343b, #351b23 66%, #291820);
+  border-bottom: 1px solid var(--line);
+  padding: clamp(.8rem, 2.4vw, 1.85rem);
+}
+.cover {
+  text-align: center;
+  border: 1px solid #977044;
+  outline: 1px solid #725135;
+  outline-offset: -6px;
+  padding: clamp(1.6rem, 4.2vw, 3.7rem) 1rem;
+}
+.seal {
+  color: var(--brass);
+  border: 3px double currentColor;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto 1rem;
+  font: italic bold 1.6rem var(--display);
+}
+.overline, .unit-number, .lesson-number {
+  color: var(--brass);
+  letter-spacing: .12em;
+  font-size: .73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.overline { margin: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 500; }
+h1 { margin: .42rem 0 .65rem; font-size: clamp(2.3rem, 6vw, 5.2rem); line-height: .98; letter-spacing: -.045em; }
+.edition { color: var(--muted); margin: .95rem 0 0; font: italic clamp(1rem, 2vw, 1.18rem) var(--display); }
+.mobile-break { display: none; }
+.shell { max-width: 76rem; padding: clamp(1rem, 3vw, 2.25rem); margin: auto; }
+.toolbar { display: flex; align-items: end; gap: .85rem; margin-bottom: 1.4rem; }
+.search { flex: 1; font-size: .85rem; color: var(--muted); }
+.search input { display: block; width: 100%; margin-top: .4rem; padding: .73rem .85rem; color: var(--cream); background: #1e1418; border: 1px solid var(--line); border-radius: 3px; }
+.search input::placeholder { color: #ad9687; }
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+.catalogue { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.2fr); gap: clamp(1rem, 3vw, 2rem); align-items: start; }
+.units-heading { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
+.units-heading h2 { margin: 0 0 .65rem; font-size: 1.65rem; }
+#progress { color: var(--muted); font-size: .78rem; white-space: nowrap; }
+.units ul, .lesson-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.unit-link {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: .6rem;
+  row-gap: .25rem;
+  text-decoration: none;
+  padding: .8rem .85rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid #774553;
+  border-radius: 3px;
+  background: var(--panel);
+}
+.unit-link:hover, .unit-link[aria-current] { border-color: #ba925a; background: #492a33; }
+.unit-title { font: 1.06rem/1.25 var(--display); grid-column: 1; }
+.unit-count { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--muted); font-size: .8rem; }
+.lesson-pane { min-width: 0; }
+.lesson-menu { border: 1px solid var(--line); border-radius: 3px; padding: clamp(1rem, 3vw, 2rem); background: #2b1c20; }
+.lesson-menu h2, .lesson-header h2 { margin: .35rem 0 .85rem; font-size: clamp(1.7rem, 3.8vw, 2.8rem); line-height: 1.1; }
+.lesson-menu .lesson-list { margin-top: 1.4rem; }
+.lesson-link { display: grid; grid-template-columns: auto 1fr auto; gap: .8rem; align-items: center; padding: 1rem .85rem; border: 1px solid var(--line); text-decoration: none; background: var(--panel); border-radius: 3px; }
+.lesson-link:hover { background: #3e252c; border-color: var(--brass); }
+.lesson-title { font: 1.16rem/1.25 var(--display); }
+.lesson-state, .empty { color: var(--muted); }
+.lesson-state { text-align: right; font-size: .75rem; }
+.lesson-header { padding: clamp(.9rem, 2vw, 1.45rem); border: 1px solid var(--line); background: var(--panel); border-radius: 3px 3px 0 0; }
+.back { display: inline-block; margin-bottom: 1rem; color: var(--brass); font-size: .88rem; text-underline-offset: .2em; }
+.lesson-actions, .jumps, .lesson-footer { display: flex; flex-wrap: wrap; gap: .5rem; }
+.jumps { margin-top: 1rem; gap: .75rem 1.1rem; }
+.jumps a { color: var(--muted); text-underline-offset: .2em; font-size: .85rem; }
+.paper { color-scheme: light; padding: clamp(1rem, 4vw, 2.6rem); background: var(--paper); color: var(--paper-ink); font: clamp(1.05rem, 2vw, 1.22rem)/1.62 var(--display); overflow-wrap: anywhere; }
+.paper :focus-visible { outline-color: #72314b; }
+.paper section + section { margin-top: 2.2rem; }
+.paper h3 { margin: 0 0 .6rem; font-size: 1.65rem; border-bottom: 1px solid #baa582; }
+.paper p { margin: 0 0 .9rem; white-space: pre-line; }
+.paper details { padding: .48rem .72rem; border: 1px solid #b19870; margin: .45rem 0 1.1rem; border-radius: 3px; background: #ead9b9; }
+.paper details p { margin: .55rem 0 .25rem; }
+.paper summary { font: 600 .85rem var(--ui); cursor: pointer; padding: .2rem 0; }
+.prompt { font-weight: bold; }
+.lesson-footer { padding: 1rem 0; justify-content: space-between; }
+.action { text-decoration: none; font-size: .86rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 700px) {
+  .catalogue { grid-template-columns: 1fr; }
+  .units ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mobile-break { display: initial; }
+  .toolbar { align-items: stretch; flex-direction: column; }
+  .lesson-link { padding-inline: .6rem; gap: .55rem; }
+}
+@media (max-width: 345px) { .units ul { grid-template-columns: 1fr; } }
+@media print {
+  body, .paper, .lesson-header { background: #fff; color: #000; }
+  .masthead, .toolbar, .units, .lesson-actions, .jumps, .lesson-footer, .back, .skip { display: none; }
+  .catalogue { display: block; }
+  .lesson-header { border: 0; }
+  .lesson-number { color: #333; }
+}
+</style>
+</head>
+<body>
+  <a class="skip" href="#catalogue">Skip to the catalogue</a>
+  <header class="masthead">
+    <div class="cover">
+      <div class="seal" aria-hidden="true"><span>H</span></div>
+      <p class="overline">Hogwarts School of Witchcraft and Wizardry</p>
+      <h1>Hogwarts<br class="mobile-break"> Historical Curriculum</h1>
+      <p class="edition">History of Magic · Professor’s teaching edition · 1890s</p>
+    </div>
+  </header>
+  <main id="catalogue" class="shell">
+    <div class="toolbar">
+      <label class="search">Search lessons
+        <input id="search" type="search" placeholder="Try “Gryffindor” or “Azkaban”" autocomplete="off">
+      </label>
+      <div class="filters" aria-label="Lesson filters">
+        <button type="button" id="favorites" aria-pressed="false">Favorites</button>
+        <button type="button" id="untaught" aria-pressed="false">Untaught</button>
+      </div>
+    </div>
+    <div class="catalogue">
+      <aside class="units" aria-labelledby="units-title">
+        <div class="units-heading"><h2 id="units-title">Units</h2><span id="progress"></span></div>
+        <ul id="units-list"></ul>
+      </aside>
+      <section id="lesson-pane" class="lesson-pane" aria-label="Lessons"></section>
+    </div>
+    <p class="sr-only" id="status" role="status"></p>
+    <noscript>Enable JavaScript to use the lesson catalogue.</noscript>
+  </main>
+<script>
+window.lessons = [];
+window.units = [
+  {
+    "number": 1,
+    "title": "The Hogwarts Founders"
+  },
+  {
+    "number": 2,
+    "title": "Wizard-Goblin Relations"
+  },
+  {
+    "number": 3,
+    "title": "The International Statute of Secrecy"
+  },
+  {
+    "number": 4,
+    "title": "Famous Historical Figures"
+  },
+  {
+    "number": 5,
+    "title": "The History of Wandlore and Wandcraft"
+  },
+  {
+    "number": 6,
+    "title": "Governments of Magic Around the World"
+  },
+  {
+    "number": 7,
+    "title": "Magical Schools Around the World"
+  }
+];
+
+window.lessons.push({
+  "id": "1.1",
+  "unit": 1,
+  "title": "Godric Gryffindor",
+  "script": [
+    "If you ask a first-year what Godric Gryffindor stood for, they will give you a single word. Courage. It is a tidy answer, clean enough to stitch onto a banner or engrave on a trophy. Yet history rarely survives on tidy answers, and Godric Gryffindor was far more complicated than his portrait in the corridor suggests.",
+    "Born in the West Country moorlands that would later bear his name, Gryffindor lived in an era when wandcraft was still rough-hewn and disputes were settled not in polite dueling clubs, but on muddy roads between rival magical clans. By every contemporary account, he was the finest duelist of his age, equally skilled with a wand and with a goblin-wrought broadsword. Still, his greatest battles were fought not with steel, but in the council chambers of this very castle. When the four founders established Hogwarts, Gryffindor insisted loudly and stubbornly that magical ability alone should earn a child a seat in these halls. To him, refusing to train a Muggle-born witch or wizard was not merely unjust. It was cowardice masquerading as caution, and he was willing to fracture a lifelong friendship with Salazar Slytherin to defend that principle.",
+    "However, courage has a shadow, and Gryffindor’s shadow was pride. Consider his famous sword. Forged by Ragnuk the First, the finest silversmith of the goblin nation, it was commissioned and paid for in full by Gryffindor himself. Yet when Ragnuk later claimed the blade had been stolen, operating under the goblin custom that a smith’s work is merely loaned until the buyer’s death, Gryffindor refused to yield it. He walked away victorious, certainly. Nearly nine hundred years later, as whispers of unrest stir once more in the Highlands, we are still living with the fallout of that quarrel."
+  ],
+  "discussion": [
+    [
+      "Gryffindor believed refusing to teach Muggle-borns was an act of cowardice. Looking at the dangers wizards faced from Muggle witch-hunters in the tenth century, was his openness bravery or recklessness?",
+      "Both interpretations hold merit. From a pragmatic standpoint, inviting children from non-magical households risked exposing the castle’s location to hostile Muggle neighbors. From a moral standpoint, leaving untrained magical children defenseless against persecution was a far greater danger, making Gryffindor’s stance a calculated act of courage."
+    ],
+    [
+      "History celebrates Gryffindor’s skill as a duelist, yet it was his alliance with Hufflepuff and Ravenclaw that kept Hogwarts intact. Why do chroniclers remember the fighter more vividly than the coalition?",
+      "Single combat and dramatic standoffs make for far better stories than patient diplomacy. Chroniclers tend to focus on visible turning points like duels, even though daily cooperation between Hufflepuff and Ravenclaw is what actually kept the school running."
+    ],
+    [
+      "If you were standing in Ragnuk the First’s forge in the tenth century, how would you argue the goblin case against Gryffindor’s claim of permanent ownership?",
+      "Under goblin law, a smith infuses part of their own magic and lifespan into a masterwork, meaning gold only rents the item for the buyer's lifetime. Keeping the sword after paying gold ignores the cultural law of the people who created it."
+    ]
+  ],
+  "house": [
+    "Who was the master goblin silversmith who originally forged Godric Gryffindor’s sword?",
+    "Ragnuk the First crafted that blade, and that dispute with Gryffindor over its ownership still shapes goblin-wizard relations today."
+  ]
+});
+
+window.lessons.push({
+  "id": "1.2",
+  "unit": 1,
+  "title": "Helga Hufflepuff",
+  "script": [
+    "Walk down to the Great Hall tonight at six o’clock. Watch golden platters fill themselves with roast beef, Yorkshire pudding, and treacle tart out of seemingly thin air. Ask yourselves, as you reach for a goblet of pumpkin juice, whose magic makes that possible. Not Gryffindor’s swordplay, and certainly not Ravenclaw’s riddles. You are dining on the legacy of Helga Hufflepuff.",
+    "Hailing from the broad valleys of Wales, Hufflepuff was arguably the most formidable charm-worker of the four founders, though she possessed none of her peers' appetite for personal glory. Her mastery of food-related magic remains the foundation of every culinary spell taught in Britain today. Even so, her true genius lay not in the kitchen, but in the architecture of community.",
+    "While Slytherin demanded purity of blood, Ravenclaw demanded sharpness of wit, and Gryffindor demanded boldness of heart, Hufflepuff looked at the remaining children of magical Britain and offered a simple promise. She would teach the lot of them and treat them just the same. In the tenth century, that declaration was nothing short of radical. It ensured Hogwarts would never become an exclusive enclave for the elite, but a true refuge for all magical youth.",
+    "Furthermore, it was Hufflepuff who brought house-elves to Hogwarts, offering them steady work and protection from the brutal mistreatment they suffered in medieval manors across Europe. Chroniclers have often treated her as the quietest of the four, the gentle mediator standing between warring titans. Do not mistake quietness for weakness. When the castle threatened to tear itself apart after Slytherin’s departure, it was Hufflepuff’s patience and unyielding fairness that held the stones together."
+  ],
+  "discussion": [
+    [
+      "Hufflepuff chose to accept students without setting a single test of blood, wit, or courage. In a school meant to train powerful witches and wizards, what are the risks and rewards of refusing to filter who enters?",
+      "The primary risk is uneven skill levels and the strain of teaching students with vastly different backgrounds. The reward is discovering late-blooming talent that strict entrance tests would overlook, while building a unified magical community."
+    ],
+    [
+      "Many historians describe Hufflepuff’s decision to employ house-elves in the castle kitchens as an act of protection. Looking through modern 1890s eyes, do you view that arrangement as sanctuary or simply a gentler form of servitude?",
+      "In the tenth century, Hogwarts undoubtedly offered genuine physical safety compared to violent feudal estates. However, because the arrangement never granted true freedom or wages, modern observers can rightly view it as a paternalistic system that normalized unpaid labor."
+    ],
+    [
+      "Why do you suppose magical chroniclers have preserved dozens of tales of Gryffindor’s duels and Slytherin’s curses, while recording comparatively little of Hufflepuff’s daily work?",
+      "Historical records naturally favor conflict, disruption, and rare spectacles. Maintenance, hospitality, and steady governance keep an institution alive, yet they rarely inspire dramatic ballads or cautionary tales."
+    ]
+  ],
+  "house": [
+    "Which group of magical beings did Helga Hufflepuff bring into the Hogwarts kitchens to protect them from mistreatment elsewhere?",
+    "Well remembered, take five points. Hufflepuff offered house-elves sanctuary in the kitchens, setting a tradition that has lasted nearly a thousand years."
+  ]
+});
+
+window.lessons.push({
+  "id": "1.3",
+  "unit": 1,
+  "title": "Rowena Ravenclaw",
+  "script": [
+    "Take a mental picture of the Grand Staircase on your way out today. If you have ever arrived five minutes late to this classroom because a landing decided to swing left instead of right, you have Rowena Ravenclaw to thank, or perhaps to blame.",
+    "Born in the rugged glens of Scotland, Ravenclaw possessed an intellect so vast that contemporary bards claimed she could read the intentions of the stars before the planets moved. It was her mind that conceived the ever-shifting floor plan of Hogwarts, the enchanted ceiling of the Great Hall, and the countless layers of spatial magic that allow a castle of this magnitude to sit comfortably within a single Scottish valley. She believed, above all else, that a stagnant mind was a dead mind. Therefore, even the walls surrounding her students had to challenge their assumptions every morning.",
+    "Yet Ravenclaw’s story carries a warning every scholar in this room would do well to heed. In her relentless pursuit of pure knowledge, symbolized by her famed diadem, Ravenclaw grew increasingly distant from the people closest to her. Nowhere is that clearer than in the tragedy of her own daughter, Helena.",
+    "Consumed by envy of her mother’s brilliance, Helena stole the diadem and fled to the forests of Albania, severing their bond forever. Ravenclaw, famously proud, concealed the theft from the other founders and wasted away from a broken heart, sending a man who loved Helena, the Bloody Baron, to bring her home. That mission ended in murder, suicide, and two ghosts who still haunt these corridors tonight. Brilliance, it seems, can map the heavens while remaining entirely blind to the heart."
+  ],
+  "discussion": [
+    [
+      "Ravenclaw designed Hogwarts so that no student could ever rely on routine or muscle memory to navigate the halls. Does constant unpredictability sharpen a student’s mind, or simply exhaust it?",
+      "It forces active observation and spatial awareness rather than sleepwalking through the day, though it can certainly frustrate students who simply need to reach an exam on time."
+    ],
+    [
+      "When Helena stole the diadem, Rowena hid the crime from the other founders to protect her own reputation. How often does pride prevent great scholars from admitting their failures?",
+      "Quite often. When a scholar’s entire identity is tied to being the sharpest mind in the room, admitting a personal or academic blind spot feels like losing their authority."
+    ],
+    [
+      "The inscription on Ravenclaw’s diadem claims that wit beyond measure is man’s greatest treasure. Do you agree with that claim, or can intellect without wisdom become dangerous?",
+      "Intellect allows a witch or wizard to solve complex problems and invent powerful spells, but without wisdom and empathy to guide how that magic is used, raw cleverness easily turns destructive."
+    ]
+  ],
+  "house": [
+    "In which country’s forests did Helena Ravenclaw hide her mother’s stolen diadem?",
+    "Spot on, five points awarded. Helena fled all the way to the forests of Albania, a choice that ultimately cost both her and her mother their lives."
+  ]
+});
+
+window.lessons.push({
+  "id": "1.4",
+  "unit": 1,
+  "title": "Salazar Slytherin",
+  "script": [
+    "We speak of Salazar Slytherin last not because his influence was least, but because his shadow stretches longest across our own century. Born in the misty fenlands of eastern England, Slytherin was a wizard of formidable cunning, subtle magic, and rare gifts, most notably Parseltongue, the ability to converse with serpents. In the early years of Hogwarts, he and Godric Gryffindor were the closest of allies. Together, they envisioned a fortress where young witches and wizards could learn in safety, far from the suspicion of the outside world.",
+    "To understand why that friendship shattered, you must step out of this warm classroom and into the tenth century. Across Britain, Muggle fear of magic was turning violent. Wizards were hunted, burned, and betrayed by neighbors they had trusted for years. Slytherin looked at those fires and reached a cold, uncompromising conclusion. Muggle-born students could not be trusted. Their ties to non-magical families, he argued, were an open door through which persecution would inevitably march into Hogwarts.",
+    "When Gryffindor, Hufflepuff, and Ravenclaw refused to bar Muggle-borns from the school, Slytherin did not compromise. He abandoned the castle he had helped build, leaving behind bitter divisions that have echoed through the Wizengamot for nine hundred years, and inspiring legends of a hidden chamber sealed deep beneath the stones, waiting for an heir to finish what he started. Slytherin believed he was saving wizardkind through exclusivity. Instead, he planted the seed of every blood-purity conflict we still wrestle with today."
+  ],
+  "discussion": [
+    [
+      "In the tenth century, Muggle persecution was a genuine, lethal threat to magical families. Knowing the danger they faced, do you view Slytherin’s restriction policy as an understandable defense pushed too far, or pure prejudice from the start?",
+      "His initial desire to protect the school from Muggle discovery came from real historical danger, yet blaming innocent magical children for the hostility of Muggle society crossed the line from caution into prejudice."
+    ],
+    [
+      "Slytherin and Gryffindor began as close friends before becoming bitter ideological rivals. At what point in a disagreement between allies does compromise become impossible?",
+      "Compromise breaks down when a disagreement stops being about methods and becomes a question of core morality. Neither Gryffindor nor Slytherin could yield without betraying who they believed Hogwarts was meant to serve."
+    ],
+    [
+      "Legends of the Chamber of Secrets have persisted for nearly a millennium without a shred of verified proof. Why do myths about hidden weapons or secret legacies hold such power over anxious times?",
+      "During periods of political uncertainty, rumors of a hidden solution offer comfort to people who feel their influence is slipping, while serving as a warning to their rivals."
+    ]
+  ],
+  "house": [
+    "What rare magical ability allowed Salazar Slytherin to converse with serpents?",
+    "Correct, five points to you. Parseltongue was Slytherin’s most famous inherited gift, and it remains closely tied to his legacy today."
+  ]
+});
+
+window.lessons.push({
+  "id": "2.1",
+  "unit": 2,
+  "title": "The Rebellion of 1612 and the Hogsmeade Headquarters",
+  "script": [
+    "Next time you walk down the main road of Hogsmeade on a Saturday afternoon and order a warm mug of Butterbeer at the Three Broomsticks, take a good look at the floorboards beneath your boots. In 1612, those very rooms were not filled with Hogwarts students trading Chocolate Frog cards. They were packed with armored goblin commanders plotting a full-scale uprising against the British wizarding community.",
+    "The Rebellion of 1612 was neither a sudden outburst nor a minor border dispute. It was the culmination of decades of mounting economic and legal friction. Goblins had long controlled the vaults of Gringotts and mastered the forging of magical silver, yet the Wizards' Council repeatedly passed decrees restricting goblin trade rights and denying them representation in magical governance. When negotiations broke down in the spring of 1612, goblin forces seized Hogsmeade as their central command post, turning the quiet village just beyond our gates into a fortified war room.",
+    "Fighting raged across the Scottish countryside for months. Goblin warriors proved formidable tacticians, using subterranean tunnels and enchanted armor to outmaneuver Ministry hit-wizards who expected an easy victory. Although wizarding forces eventually reclaimed the village and suppressed the uprising, the peace that followed settled nothing. Instead of addressing the root grievances over equal rights and magical law, the Council doubled down on strict containment, sowing the seeds for every conflict that followed."
+  ],
+  "discussion": [
+    [
+      "Many of you spend your weekends relaxing in the Three Broomsticks, the exact building where goblin leaders planned the 1612 siege. What does it say about wizarding memory that we turned a former battlefield into a holiday stop?",
+      "Wizarding society tends to move past old conflicts once daily comfort returns, which makes it easy for students and villagers to forget how close violence once came to the castle gates."
+    ],
+    [
+      "In 1612, Ministry forces expected a quick victory because goblins did not carry wands, yet goblin tactics and enchanted armor held them off for months. How dangerous is it for a governing council to underestimate a rival’s unique brand of magic?",
+      "Assuming that wandcraft is the only legitimate form of power blinds wizards to the strategic value of goblin metalwork, underground warfare, and unified discipline."
+    ],
+    [
+      "After suppressing the 1612 uprising, the Wizards' Council chose stricter punishments rather than political reform. Why do governments so often choose control over compromise right after winning a conflict?",
+      "Leaders fear that offering concessions immediately after a rebellion will look like weakness and encourage further uprisings, even when ignoring legitimate grievances guarantees future trouble."
+    ]
+  ],
+  "house": [
+    "Which famous Hogsmeade establishment served as the goblin headquarters during the Rebellion of 1612?",
+    "The Three Broomsticks served as the goblin command post throughout the 1612 uprising."
+  ]
+});
+
+window.lessons.push({
+  "id": "2.2",
+  "unit": 2,
+  "title": "Urg the Unclean and the Battle of the Bogrod Fens",
+  "script": [
+    "By the middle of the eighteenth century, relations between wizards and goblins had deteriorated into open hostility. Out of that volatile era emerged one of the most notorious figures in goblin military history, a rebel leader known in Ministry records as Urg the Unclean.",
+    "In 1752, Urg rallied several disaffected goblin clans across northern Britain, launching coordinated strikes on Ministry outposts and supply lines. Unlike earlier localized skirmishes, the 1752 rebellion spread rapidly because leadership at the Ministry of Magic was in complete disarray. The Minister for Magic at the time, Albert Boot, was well-meaning but hopelessly indecisive. Rather than sending experienced diplomats to address goblin complaints over unfair taxation and Gringotts oversight, Boot issued contradictory decrees that alienated moderate goblin elders and drove them straight into Urg’s ranks.",
+    "The conflict reached its bloodiest turning point at the Battle of the Bogrod Fens. Trapped in mist-shrouded marshlands where heavy wizarding formations struggled to maneuver, Ministry aurors suffered devastating losses before finally breaking Urg’s lines.",
+    "Minister Boot resigned in disgrace shortly after the battle, leaving his successor to clean up the political wreckage. The 1752 rebellion stands as a textbook example of how weak leadership and delayed diplomacy can turn preventable political friction into a full-blown war."
+  ],
+  "discussion": [
+    [
+      "Minister Albert Boot’s indecisive policies pushed moderate goblin elders into supporting Urg the Unclean’s rebellion. How much responsibility does a poor negotiator bear when a diplomatic failure turns violent?",
+      "A leader bears significant responsibility when inconsistent promises destroy trust, because once moderate voices lose faith in peaceful talks, militant leaders inevitably take charge."
+    ],
+    [
+      "Wizarding history books refer to the 1752 leader as Urg the Unclean, a name coined by his Ministry opponents. How should historians treat names and titles recorded exclusively by the winning side of a war?",
+      "Historians have to look past insulting nicknames and propaganda to understand a leader’s actual motives, strategy, and support among their own people."
+    ],
+    [
+      "Looking at how the Ministry mismanaged the 1752 crisis, what is the single most important rule modern officials should follow when dealing with rising unrest in the Highlands today?",
+      "Officials must listen to legitimate grievances early and keep their word during negotiations before frustration boils over into open conflict."
+    ]
+  ],
+  "house": [
+    "Which Minister for Magic resigned in disgrace following his mismanagement of the 1752 goblin rebellion?",
+    "Albert Boot stepped down after his bungled diplomacy turned the 1752 crisis into full-scale warfare."
+  ]
+});
+
+window.lessons.push({
+  "id": "2.3",
+  "unit": 2,
+  "title": "Goblin Metalwork, Ownership, and Modern Tensions",
+  "script": [
+    "If you want to understand why peace between wizards and goblins remains so fragile in 1890, you do not need to memorize battle dates. You simply need to understand a single word. Ownership. To a witch or wizard, buying an object is a straightforward transaction. You hand over the agreed number of Galleons, take the silver goblet or enchanted blade home, and pass it down to your grandchildren forever. To a goblin, that custom is nothing short of theft.",
+    "Under ancient goblin law, the true owner of any goblin-made item is the smith who poured their magic, skill, and lifespan into forging it. When a wizard pays gold for a goblin artifact, the goblin considers that payment a rental fee for the buyer’s natural lifetime. Once that wizard dies, the item is legally expected to return to the goblin nation. Wizards, naturally, refuse to accept that rule, viewing goblin attempts to reclaim heirloom swords or armor as highway robbery.",
+    "This irreconcilable clash of values sits at the very heart of modern tensions across Britain. While Gringotts continues to manage our gold under fragile treaties, radical factions in the Highlands argue that wizards have spent centuries hoarding stolen goblin heritage. Until both sides find a way to bridge two completely opposite definitions of property, every ancient relic in a wizarding manor remains a potential spark."
+  ],
+  "discussion": [
+    [
+      "If a goblin smith spends years infusing rare magic into a helmet, and a wizard buys it for a thousand Galleons, who has the stronger moral claim to that helmet after the wizard passes away?",
+      "The wizard’s family can argue they paid a fair market price in good faith, while the goblin smith can argue that cultural law never permitted permanent sale in the first place, showing why neither side backs down."
+    ],
+    [
+      "Wizards rely on goblins every day to safeguard their family fortunes inside Gringotts, even while disagreeing fiercely over property law and wand rights. How do two groups maintain a working financial partnership when deep distrust sits right beneath the surface?",
+      "Both sides recognize that mutual economic survival depends on Gringotts functioning smoothly, so they compartmentalize daily business while keeping strict boundaries around deeper political disputes."
+    ],
+    [
+      "Knowing that whispers of Ranrok’s loyalists are circulating around the Highlands this year, how might a better understanding of goblin history help young witches and wizards avoid escalating local tensions?",
+      "Understanding that goblin anger stems from centuries of specific legal and cultural grievances prevents students from viewing goblins as mindless enemies and encourages smarter diplomacy."
+    ]
+  ],
+  "house": [
+    "Under traditional goblin law, when does a wizard’s right to keep a goblin-forged item expire?",
+    "Exact and accurate, take five points. Goblins view a purchase as a lifetime rental that ends upon the buyer’s death."
+  ]
+});
+
+window.lessons.push({
+  "id": "3.1",
+  "unit": 3,
+  "title": "The Road to 1692 and the Failure of Muggle Diplomacy",
+  "script": [
+    "Before the year 1692, there was no Platform Nine and Three-Quarters, no hidden Diagon Alley, and no Ministry Obliviators erasing stray memories on London street corners. For centuries, witches and wizards lived openly alongside Muggles, trading goods, sharing villages, and occasionally serving as advisors to royal courts.",
+    "That uneasy coexistence collapsed during the seventeenth century. Across Europe and North America, fear of witchcraft escalated into organized, state-sponsored persecution. While skilled adult wizards could usually escape capture, magical children and elderly practitioners were increasingly imprisoned, tortured, or executed by panicked townsfolk.",
+    "In 1689, the newly formed British Ministry of Magic made one final, desperate attempt to preserve open coexistence. A formal delegation of witches and wizards approached King William and Queen Mary, requesting legal recognition and royal protection for magical citizens under British law. The monarchs flatly refused, unwilling to risk a political uprising from a terrified public.",
+    "With diplomacy dead, magical leaders from around the globe convened an emergency summit of the International Confederation of Wizards. In 1692, they signed the International Statute of Secrecy, making the monumental decision to sever ties with the non-magical world entirely and build a hidden civilization right beside it."
+  ],
+  "discussion": [
+    [
+      "Before 1692, wizards and Muggles lived as neighbors, however uneasily. If King William and Queen Mary had granted legal protection to wizardkind in 1689, how different would your own daily life at Hogwarts be today?",
+      "Witches and wizards would likely study Muggle subjects alongside magic, travel openly without concealment charms, and participate directly in British politics and trade."
+    ],
+    [
+      "Going into hiding in 1692 saved countless magical lives, yet it also meant abandoning Muggles to face diseases, famines, and disasters without the help of magical healing. Was retreating behind the Statute of Secrecy a necessary act of self-defense, or a selfish withdrawal?",
+      "Given that Muggle governments actively refused to protect magical citizens, hiding was the only realistic way to stop the bloodshed, even though it meant cutting off helpful magical aid."
+    ],
+    [
+      "Why did it require an international agreement across dozens of countries rather than a single British law to make the Statute of Secrecy work?",
+      "Magic crosses borders effortlessly through broomsticks, dragons, and trade, so if even one country remained open, Muggles everywhere would quickly learn that magic was real."
+    ]
+  ],
+  "house": [
+    "Which two British monarchs rejected the Ministry of Magic’s 1689 delegation requesting legal protection for witches and wizards?",
+    "King William and Queen Mary refused the delegation, leaving the International Confederation of Wizards no choice but to enact the Statute of Secrecy."
+  ]
+});
+
+window.lessons.push({
+  "id": "3.2",
+  "unit": 3,
+  "title": "Enforcing the Veil, Obliviators, and Concealment",
+  "script": [
+    "Signing the International Statute of Secrecy in 1692 was the easy part. Actually hiding an entire civilization of witches, wizards, dragons, giants, and flying broomsticks from millions of observant Muggles was the greatest logistical feat in magical history.",
+    "Once the Statute took effect, every national Ministry of Magic had to scramble to erase centuries of visible magical footprints. Entire communities like Hogsmeade were placed under layered Muggle-Repelling Charms, while major hubs like Diagon Alley were folded neatly behind brick walls in the heart of bustling cities. Magical creatures posed an even thornier problem. Ministries established massive, hidden reserves across the globe to keep dragons, unicorns, and quintapeds away from Muggle hunters and explorers.",
+    "To handle inevitable accidents, the British Ministry created two specialized branches that still work around the clock today. The Obliviator Headquarters dispatches trained memory-modifiers whenever a Muggle witnesses stray magic, while the Misuse of Muggle Artifacts Office stops reckless wizards from bewitching everyday non-magical items like teacups or doorknobs. Maintaining the veil requires constant vigilance from every single witch and wizard. One careless spell in a Muggle marketplace can undo months of quiet concealment work."
+  ],
+  "discussion": [
+    [
+      "Every time a young witch or wizard loses control of their magic in front of a Muggle neighbor, an Obliviator must erase that person’s memory. Is modifying a Muggle’s mind a harmless mercy, or an intrusion we have grown far too comfortable using?",
+      "While Obliviating protects both worlds from panic and persecution, altering someone’s memories without consent is a serious ethical compromise that wizards should never treat casually."
+    ],
+    [
+      "Hiding massive magical creatures like dragons required entire international task forces and secret reserves. Why do you think wizards chose to protect dangerous creatures at great expense rather than simply driving them away?",
+      "Magical creatures are vital to potion-making, wandlore, and the natural magical balance, and allowing Muggles to hunt them would have exposed the existence of magic worldwide."
+    ],
+    [
+      "Under the Statute of Secrecy, every nation is held responsible for controlling its own magical population. What happens if one country’s Ministry grows careless about enforcing concealment?",
+      "A major breach in one country threatens secrecy everywhere, which is why the International Confederation of Wizards imposes heavy fines and sanctions on negligent Ministries."
+    ]
+  ],
+  "house": [
+    "Which specialized branch of the Ministry of Magic is responsible for erasing the memories of Muggles who witness magic?",
+    "The Obliviator Headquarters handles memory modification whenever a breach of secrecy occurs."
+  ]
+});
+
+window.lessons.push({
+  "id": "3.3",
+  "unit": 3,
+  "title": "Secrecy in the Industrial Age",
+  "script": [
+    "In 1692, hiding from Muggles was comparatively simple. Non-magical travel moved at the speed of a horse-drawn carriage, news took weeks to cross the ocean by sailing ship, and vast stretches of countryside remained empty and unmapped. Two hundred years later, here in 1890, the world looks very different.",
+    "Muggles have entered an industrial age of steam engines, electric telegraphs, photography, and sprawling factories. They can send messages across the Atlantic in seconds, capture permanent likenesses on glass plates, and lay iron railway tracks straight through remote mountain valleys. Every new Muggle invention shrinks the empty spaces where wizardkind used to hide effortlessly.",
+    "Even Hogwarts has had to adapt to this changing landscape. Earlier this century, Minister Ottaline Gambol spearheaded a daring operation to acquire a Muggle steam locomotive, outfit it with concealment charms, and establish the Hogwarts Express. Many pure-blood families initially protested traveling on a Muggle contraption, yet Gambol rightly saw that moving hundreds of students by broomstick or Portkey every September had become far too risky in an increasingly crowded Britain.",
+    "As we approach the twentieth century, the greatest threat to the Statute of Secrecy is no longer angry witch-hunters with torches. It is Muggle curiosity, rapid communication, and our own temptation to underestimate how quickly non-magical science is advancing."
+  ],
+  "discussion": [
+    [
+      "When Minister Ottaline Gambol introduced the Hogwarts Express earlier this century, many pure-blood families protested using a Muggle steam train. Why do some wizards resist adopting practical Muggle inventions even when they clearly solve a magical problem?",
+      "Deep-seated pride leads many traditionalist families to view Muggle technology as inferior, making it difficult for them to admit that non-magical engineering can occasionally outperform traditional charms."
+    ],
+    [
+      "Muggles can now send telegraph messages across oceans in seconds and photograph the world around them. How long do you think the Statute of Secrecy can survive if Muggle technology keeps advancing at this pace?",
+      "Secrecy can survive only if the Ministry continuously upgrades its concealment charms and recruits witches and wizards who actually understand how modern Muggle inventions work."
+    ],
+    [
+      "Given how rapidly the Muggle world is changing in 1890, should Muggle Studies be a mandatory subject for every Hogwarts student rather than an optional elective?",
+      "Making Muggle Studies mandatory would prevent embarrassing and dangerous breaches of secrecy caused by wizards who do not know how to blend into modern streets."
+    ]
+  ],
+  "house": [
+    "Which Minister for Magic spearheaded the operation to acquire and enchant the steam locomotive that became the Hogwarts Express?",
+    "Minister Ottaline Gambol engineered the acquisition of the Hogwarts Express, solving one of the Ministry’s biggest annual transport headaches."
+  ]
+});
+
+window.lessons.push({
+  "id": "4.1",
+  "unit": 4,
+  "title": "Merlin, Morgana, and the Court of Camelot",
+  "script": [
+    "Open any Chocolate Frog card in the common room tonight, and you will see Merlin staring back at you with a long white beard and a serene smile. History books often flatten him into a harmless figure from children’s tales. In reality, Merlin was one of the most politically active and controversial wizards of the medieval world.",
+    "Educated right here at Hogwarts in Slytherin House during the school’s earliest decades, Merlin entered the court of King Arthur with a radical ambition. He believed that witches and wizards should use their gifts openly to guide and protect Muggle rulers rather than hiding in the shadows. To advance that goal, he founded the Order of Merlin, originally an organization dedicated to promoting peaceful coexistence and establishing strict rules against using magic on non-magical folk.",
+    "Of course, not every powerful practitioner at Camelot shared his optimism. His chief rival, Morgan le Fay, was a brilliant Dark witch, a master of healing, and an accomplished Animagus who could take the form of a bird. Where Merlin saw potential allies in Muggle monarchs, Morgana saw dangerous rivals who would inevitably turn against wizardkind.",
+    "Their clashes shaped medieval Britain for generations. Though Merlin’s vision of open cooperation eventually collapsed under the weight of Muggle witch-hunts, the institution he created survived. Every time the Wizengamot awards an Order of Merlin today, it is honoring a wizard who spent his life trying to build a bridge that history ultimately burned down."
+  ],
+  "discussion": [
+    [
+      "Merlin was sorted into Slytherin House, yet he dedicated his life to protecting Muggles and promoting coexistence. Why do you think Hogwarts houses so rarely predict the political path a wizard will walk later in life?",
+      "A sorting reflects a student’s core traits at age eleven, such as ambition or cunning, rather than their moral beliefs. Merlin used traditional Slytherin traits like political strategy and influence to pursue peaceful coexistence."
+    ],
+    [
+      "Morgan le Fay believed that cooperating with Muggle rulers would only end in betrayal once non-magical folk grew fearful of magic. Looking at what happened in the centuries after Camelot, was Morgana actually right?",
+      "From a purely historical standpoint, her prediction proved accurate as Muggle persecution escalated into the witch trials of the seventeenth century. However, her aggressive methods also deepened Muggle fear and helped create the very hostility she expected."
+    ],
+    [
+      "The Order of Merlin began as a movement to protect Muggles, yet by 1890 it has become a prestigious medal awarded by the Ministry of Magic. How does turning a political cause into an official award change how people remember its founder?",
+      "Turning a controversial movement into a respectable trophy smooths over the radical parts of Merlin’s philosophy, making people celebrate his fame while forgetting his actual campaign for Muggle protection."
+    ]
+  ],
+  "house": [
+    "Which Hogwarts house was Merlin sorted into during his time as a student?",
+    "Merlin was a Slytherin, proving that house traits can serve many different ideals across history."
+  ]
+});
+
+window.lessons.push({
+  "id": "4.2",
+  "unit": 4,
+  "title": "Ignatia Wildsmith, Bowman Wright, and Everyday Innovators",
+  "script": [
+    "When you read a standard history text, you might get the impression that wizarding progress consists entirely of grand duels, dark lords, and Ministry treaties. Yet the spells and objects that actually govern your daily lives were invented by quiet specialists working in workshops far from the Wizengamot.",
+    "Consider Ignatia Wildsmith, a thirteenth-century witch whose name you invoke every time you step into a fireplace. Before Wildsmith perfected Floo Powder in the 1200s, long-distance travel for ordinary families was slow, expensive, or perilous. Apparition required intense concentration and risked splinching, while broomsticks left travelers exposed to winter storms and Muggle eyes. By creating a magical powder that linked domestic hearths into a secure network, Wildsmith transformed wizarding commerce, family life, and communication overnight.",
+    "A century later, in Godric’s Hollow, a skilled metalworker named Bowman Wright solved a very different problem. Early versions of Quidditch used a live, enchanted bird called a Golden Snidget, a practice that was both cruel and rapidly driving the species toward extinction. Wright combined delicate metalwork with advanced flight charms to forge the first Golden Snitch, designing a ball that mimicked the Snidget’s erratic speed while preserving the sport.",
+    "Neither Wildsmith nor Wright ever served as Minister for Magic. Yet by solving practical problems with ingenuity and patience, both inventors left a mark on wizarding culture that has outlasted nearly every politician of their era."
+  ],
+  "discussion": [
+    [
+      "Ignatia Wildsmith’s Floo Powder remains a tightly controlled monopoly centuries after her death, with only one licensed producer in Britain. Should magical inventions that benefit all of society belong exclusively to their creators, or become public knowledge?",
+      "Allowing inventors to protect their recipes rewards innovation and ensures safety standards are maintained, though a total monopoly can also keep prices high and limit access for poorer families."
+    ],
+    [
+      "Bowman Wright invented the Golden Snitch specifically because Quidditch was driving the Golden Snidget to extinction. How often does real magical innovation happen only after an older tradition causes a crisis?",
+      "Quite often. Wizards tend to rely on familiar charms and habits until a shortage, safety hazard, or Ministry ban forces an inventor to design a better alternative."
+    ],
+    [
+      "Why do history exams spend so much time on battles and treaties while barely mentioning inventors like Wildsmith and Wright?",
+      "Political upheavals cause sudden changes that are easy to mark on a timeline, whereas everyday inventions blend so quickly into normal life that people take them for granted."
+    ]
+  ],
+  "house": [
+    "What endangered magical bird did Bowman Wright’s Golden Snitch replace in the game of Quidditch?",
+    "Wright forged the Golden Snitch to replace the Golden Snidget, saving the species while preserving the sport."
+  ]
+});
+
+window.lessons.push({
+  "id": "4.3",
+  "unit": 4,
+  "title": "Wendelin the Weird and the Politics of Persecution",
+  "script": [
+    "Every student loves the story of Wendelin the Weird, and it is easy to see why. In the fourteenth century, while witch-hunting hysteria swept across Europe, Wendelin developed an unusual fondness for being burned at the stake. Using a simple Flame-Freezing Charm, she turned roaring bonfires into a gentle, warm tickling sensation, allowing herself to be captured no fewer than forty-seven times under various disguises just to enjoy the spectacle. It makes for an amusing anecdote in the first-year textbook. However, if you look past the humor, Wendelin’s story reveals a sharp divide in medieval wizarding society.",
+    "Trained witches and wizards like Wendelin possessed the wandwork and knowledge to mock Muggle courts with ease. Yet thousands of younger magical children, Squibs, and untrained practitioners living in isolated villages had no such protection. When witch-hunters struck those communities, there was nothing comedic about the outcome.",
+    "Wendelin’s defiance became famous precisely because it allowed wizards to laugh in the face of a terrifying threat. At the same time, her lighthearted approach encouraged many prominent wizarding families to underestimate how organized and dangerous Muggle persecution would eventually become. Laughing at an enemy can keep spirits high, though it rarely solves the underlying danger."
+  ],
+  "discussion": [
+    [
+      "Wendelin the Weird allowed herself to be captured forty-seven times simply because she enjoyed the Flame-Freezing Charm. Was her behavior a clever way to expose the foolishness of witch-hunters, or an unnecessary risk that provoked further violence?",
+      "It humiliated local prosecutors and showed that magic could render their punishments powerless, yet repeatedly staging escapes also confirmed Muggle suspicions that witches were active in their towns."
+    ],
+    [
+      "Trained wizards could easily escape medieval stakes, while untrained magical children and Squibs faced genuine danger. How does having powerful magic create a blind spot toward vulnerable members of our own community?",
+      "When skilled witches and wizards feel personally untouchable, they can easily forget that children, Squibs, and isolated families lack the defenses needed to survive a hostile crowd."
+    ],
+    [
+      "History remembers Wendelin’s forty-seven escapes far more vividly than the quiet diplomatic efforts of wizards who tried to calm Muggle fears. When does humor become a helpful response to danger, and when does it become a distraction?",
+      "Humor helps prevent panic and keeps morale strong during dark times, but it becomes a distraction when people use jokes to avoid taking serious political action."
+    ]
+  ],
+  "house": [
+    "Which spell did Wendelin the Weird use to turn the flames of the stake into a harmless tickling sensation?",
+    "The Flame-Freezing Charm turned a deadly execution into a mild tickle, allowing Wendelin to escape forty-seven times."
+  ]
+});
+
+window.lessons.push({
+  "id": "4.4",
+  "unit": 4,
+  "title": "Ekrizdis and the Dark Legacy of Azkaban",
+  "script": [
+    "Long before Azkaban became the official prison of the British Ministry of Magic, it was an uncharted island fortress in the middle of the North Sea, shrouded in powerful concealment charms and inhabited by a single, terrifying Dark wizard named Ekrizdis. Living during the fifteenth century, Ekrizdis practiced the worst varieties of Dark magic, luring Muggle sailors onto his rocky shores purely to torture and murder them for his own twisted experiments.",
+    "For decades, no Ministry official knew the island existed, as Ekrizdis wove dense illusions around the fortress to hide it from both Muggle ships and magical maps. When Ekrizdis finally died and his concealment charms faded, Ministry investigators stumbled upon the island and were horrified by what they found inside. Beyond the unspeakable rooms where he had conducted his experiments, the fortress was infested with Dementors, foul, despair-feeding creatures that had either been bred in the misery of his dungeons or drawn to the island by the sheer concentration of Dark magic. Terrified of what would happen if those Dementors were driven onto the British mainland, the Ministry initially considered destroying the fortress altogether. Instead, in 1718, Minister Damocles Rowle proposed turning the island into a wizarding prison, using the Dementors as free guards so the Ministry would not have to spend Galleons staffing a remote facility. Though later Ministers such as Eldritch Diggory argued against keeping Dementors in charge of human prisoners, Ekrizdis’s grim monument remained standing in the North Sea, turning a madman’s torture chamber into the cornerstone of British wizarding justice."
+  ],
+  "discussion": [
+    [
+      "Ekrizdis concealed his island fortress for decades so he could torture Muggle sailors without interference from magical authorities. Why do the worst abuses of Dark magic so often happen in total isolation rather than within established wizarding communities?",
+      "Isolation removes social accountability and Ministry oversight, allowing Dark wizards to escalate their experiments without facing intervention from neighbors or law enforcement."
+    ],
+    [
+      "When the Ministry discovered Azkaban after Ekrizdis’s death, officials feared that destroying the fortress would drive the Dementors onto the mainland. Was Minister Damocles Rowle’s decision to leave the Dementors on the island and use them as prison guards a practical containment strategy or an ethical failure?",
+      "While keeping the Dementors isolated on an island prevented them from terrorizing Muggle and wizarding towns, subjecting human prisoners to constant despair handed state justice over to creatures fueled by suffering."
+    ],
+    [
+      "Eldritch Diggory, the Minister for Magic in the 1730s, was horrified after visiting Azkaban and tried to find an alternative to Dementor guards before dying of dragon pox. Why do you think the Ministry continued using Ekrizdis’s fortress long after Diggory exposed its cruelty?",
+      "Using Dementors saved the Ministry enormous expense and eliminated the risk of prison breaks, making officials reluctant to abandon a convenient system despite its brutality."
+    ]
+  ],
+  "house": [
+    "Which Minister for Magic proposed turning Ekrizdis’s former island fortress into a wizarding prison in 1718?",
+    "Damocles Rowle championed using Azkaban as a prison, arguing that the island’s Dementors would guard inmates at no cost to the Ministry."
+  ]
+});
+
+window.lessons.push({
+  "id": "4.5",
+  "unit": 4,
+  "title": "Herpo the Foul and the Origins of Forbidden Arcana",
+  "script": [
+    "When magical historians trace the darkest branches of wizardry back to their earliest roots, almost every trail leads to ancient Greece and a sinister practitioner known as Herpo the Foul. Living thousands of years ago, Herpo was a brilliant yet deeply depraved Dark wizard whose discoveries still haunt magical law and Defensive Theory today.",
+    "Herpo was a Parselmouth, capable of speaking with serpents, and he used that rare gift to conduct one of the most infamous breeding experiments in history. By placing a chicken egg beneath a toad, Herpo successfully hatched the very first Basilisk, a colossal, venomous serpent whose gaze causes instant death to anyone who looks directly into its eyes. Remarkably, Herpo’s command of Parseltongue allowed him to control the creature, proving that even the deadliest magical beasts could be weaponized through ancient language.",
+    "Yet breeding the King of Serpents was not Herpo’s darkest achievement. Obsessed with cheating death entirely, Herpo became the first known wizard in history to murder another human being in order to split his own soul and anchor a fragment inside a physical object, creating the very first Horcrux. His experiments proved that the human soul could be mutilated to achieve unnatural immortality, establishing a forbidden precedent that Dark wizards have whispered about for millennia."
+  ],
+  "discussion": [
+    [
+      "Herpo the Foul was a Parselmouth who used his ability to control the first Basilisk he bred. How did possessing a rare inherited gift like Parseltongue shape the direction of Herpo’s magical experiments?",
+      "Having an innate ability that set him apart from ordinary wizards encouraged Herpo to explore dangerous creature magic that no one else could safely approach or control."
+    ],
+    [
+      "Herpo’s discoveries, including the Basilisk and the Horcrux, remain strictly forbidden and omitted from standard Hogwarts textbooks. Does hiding all knowledge of Herpo’s methods protect modern students, or does it leave them unprepared if another Dark wizard rediscovers his research?",
+      "Keeping dangerous instructions out of school libraries prevents reckless students from attempting fatal rituals, though advanced Aurors and theorists still need historical awareness to recognize the signs of such magic."
+    ],
+    [
+      "Looking back at our Magical Theory lessons on Gamp’s Law and soul magic, why do theorists consider Herpo’s creation of a Horcrux a violation of natural magical order rather than simply another advanced spell?",
+      "Nature treats the human soul as an indivisible whole, so tearing it apart through murder corrupts the caster’s humanity and forces magic to sustain an unnatural existence."
+    ]
+  ],
+  "house": [
+    "What unusual pair of creatures did Herpo the Foul combine by hatching a chicken egg beneath a toad?",
+    "By hatching a chicken egg underneath a toad, Herpo the Foul created the very first Basilisk in recorded magical history."
+  ]
+});
+
+window.lessons.push({
+  "id": "5.1",
+  "unit": 5,
+  "title": "Early Wandmakers and the Evolution of the Core",
+  "script": [
+    "Pull out your wands for just a moment and set them on your desks. You carry them in your pockets, wave them at breakfast to summon the marmalade, and rarely give a second thought to how they came to exist. Yet for most of human history, witches and wizards channeled magic without anything resembling the polished instruments sitting in front of you today.\n \tEarly magical practitioners relied on crude staves, carved bone, and unrefined branches paired with whatever magical substance happened to be nearby. Kneazle whiskers, Kelpie hair, and troll whiskers were all common cores in medieval Britain. They worked, after a fashion, though the results were wildly unpredictable. A simple Levitation Charm might lift a teacup smoothly on Tuesday and launch it through a stained-glass window on Thursday.",
+    "That instability changed largely through the work of the Ollivander family, who began crafting wands in Britain as early as 382 B.C., and later through Garrick Ollivander’s ancestors who standardized the industry. Over centuries of trial, error, and more than a few singed workshops, European wandmakers discovered that three supreme cores produced far more consistent, powerful results. Unicorn hair, dragon heartstring, and phoenix feather gradually pushed inferior materials out of reputable shops.",
+    "While other master wandmakers, such as Mykew Gregorovitch on the continent and Shikoba Wolfe in North America, championed alternative cores like Veela hair or Thunderbird tail feathers, British wandlore settled firmly around those three supreme substances. By standardizing the core, wandmakers transformed magic from a volatile gamble into a precise academic discipline."
+  ],
+  "discussion": [
+    [
+      "Before wandmakers standardized the three supreme cores, wizards used materials like Kelpie hair and troll whiskers. Why do you think ancient practitioners clung to unreliable materials for centuries before changing their methods?",
+      "Rare creatures like phoenixes and dragons were extraordinarily difficult to harvest safely, and local traditions meant families trusted familiar regional materials even when they performed inconsistently."
+    ],
+    [
+      "In North America, master wandmaker Shikoba Wolfe famously used Thunderbird tail feathers, while British wandmakers stuck almost exclusively to unicorn hair, dragon heartstring, and phoenix feather. How does geography shape the magical tools a society develops?",
+      "Wandmakers naturally work with the native magical fauna available in their region, which in turn influences the style of magic and spellcasting traditions that flourish in that part of the world."
+    ],
+    [
+      "Standardizing wands made magic far safer and more predictable to teach in a school setting. Did that standardization cost wizardkind anything in terms of creativity or raw instincts?",
+      "Relying on standardized wands made spellcasting cleaner and more uniform, though it likely caused modern wizards to lose touch with the intuitive, wandless, and staff-based magic their ancestors practiced."
+    ]
+  ],
+  "house": [
+    "In what year B.C. did the Ollivander family begin crafting wands in Britain?",
+    "The Ollivanders have been perfecting their craft since 382 B.C., long before standardized cores became the norm."
+  ]
+});
+
+window.lessons.push({
+  "id": "5.2",
+  "unit": 5,
+  "title": "The Wand Chooses the Wizard and Wand Loyalty",
+  "script": [
+    "Every eleven-year-old who walks down Diagon Alley hears the exact same phrase from the wandmaker behind the counter. The wand chooses the wizard. Most students assume that is simply dramatic salesmanship designed to make the purchase feel memorable. By your fifth year, you ought to know better.",
+    "A wand is not an inert wooden stick. Once a core is encased in wand-quality wood, the instrument absorbs the magic, habits, and temperament of the witch or wizard who claims it. Over years of shared spellwork, the two learn from one another. Your wand becomes quicker at casting your favorite charms, while you subconsciously adapt your wrist movements to suit its flexibility and length.",
+    "This mutual bond is precisely why wand allegiance has fascinated and frustrated historians for centuries. When a wand is won in fair combat or taken by force, its loyalty can shift to the victor, though the degree of that shift depends heavily on the wood and core. A wand with a unicorn hair core may remain fiercely attached to its original owner even after being disarmed, whereas a dragon heartstring wand will often turn its allegiance to a new master with startling speed.",
+    "Understanding wand loyalty explains why family hand-me-down wands rarely perform at peak strength, and why dark wizards throughout history have obsessed over legendary, undefeated wands. When you duel another witch or wizard, you are never fighting only their intellect. You are fighting the partnership they have built with the instrument in their hand."
+  ],
+  "discussion": [
+    [
+      "Many wizarding families pass old wands down to younger children to save Galleons. Knowing how wand loyalty works, how might relying on an inherited wand affect a student’s confidence and academic progress at Hogwarts?",
+      "A hand-me-down wand that never truly chose the student will resist subtle spellwork, making the student believe they lack magical talent when the real issue is an incompatible instrument."
+    ],
+    [
+      "Dragon heartstring wands switch allegiance easily after a defeat, while unicorn hair wands remain deeply loyal to their first owner. Which trait makes for a better partner during a dangerous era like the 1890s?",
+      "Unicorn hair offers peace of mind because an opponent cannot easily turn your own wand against you if you are disarmed, whereas dragon heartstring offers greater raw power if you can maintain control."
+    ],
+    [
+      "If a wand learns from its owner over decades, what happens to the magic stored inside a wand after its original master dies of old age?",
+      "In most traditions, a wand is buried or burned with its owner because its accumulated magical instincts are tied to that person, leaving it sluggish or dormant in the hands of a stranger."
+    ]
+  ],
+  "house": [
+    "Of the three supreme cores, which one remains the most fiercely loyal to its original owner even after being won in a duel?",
+    "Unicorn hair rarely switches allegiance easily, making it the most steadfast of the three supreme cores."
+  ]
+});
+
+window.lessons.push({
+  "id": "5.3",
+  "unit": 5,
+  "title": "The Politics of the Wand Ban and Non-Human Magic",
+  "script": [
+    "For our next lesson on wandlore, we step out of the wandmaker’s workshop and straight into the chambers of the Wizengamot. Because in the wizarding world, a wand is never merely a tool. It is a symbol of legal authority, and the law has long dictated who is permitted to hold one.",
+    "In 1631, the Ministry of Magic passed Clause Three of the Wand Ban, establishing that no non-human creature is permitted to carry or use a wand. On paper, the Ministry framed the decree as a measure of public safety following violent clashes during the early seventeenth century. In practice, it drew a sharp political line through magical Britain, reserving the most versatile focus of magic exclusively for human witches and wizards.",
+    "Goblins and house-elves felt the weight of that decree immediately. Goblins possess their own formidable brand of wandless, metal-bound magic, yet they have argued for over two hundred and fifty years that withholding wandlore keeps them permanently subordinate under Ministry law. House-elves, meanwhile, routinely perform complex spatial and household magic without wands, yet the ban legally bars them from formal magical education.",
+    "Look around the Highlands in 1890, and you will see that the ink on that 1631 decree has never truly dried. Ranrok and his followers do not merely want gold or territory. Their anger is rooted in centuries of laws declaring that wandcraft belongs to wizards alone. When you hold your wand tomorrow, remember that to much of the magical world, that piece of wood represents both our greatest achievement and our sharpest political divide."
+  ],
+  "discussion": [
+    [
+      "The Ministry justified the 1631 Wand Ban as a necessary measure to keep the peace after violent uprisings. Do laws restricting powerful tools actually prevent conflict, or do they simply deepen resentment?",
+      "While restricting wands made armed rebellions harder to organize in the short term, codifying legal inequality gave goblins a permanent grievance that fueled every uprising for the next two centuries."
+    ],
+    [
+      "Both goblins and house-elves perform extraordinary magic without wands, yet goblins fiercely protest the Wand Ban while house-elves rarely challenge it. Why do two groups under the exact same law respond so differently?",
+      "Goblins view themselves as an independent, equal nation whose magical rights were stripped away, whereas centuries of domestic servitude conditioned house-elves to see wandless service as their natural duty."
+    ],
+    [
+      "Suppose the Wizengamot proposed repealing Clause Three of the Wand Ban tomorrow morning. What would be the strongest argument in favor of repeal, and the strongest argument against it?",
+      "Repealing the ban could remove the primary political grievance driving goblin rebellions and foster genuine peace, while opponents would argue that combining goblin metalwork magic with human wandcraft would upset the balance of power in Britain."
+    ]
+  ],
+  "house": [
+    "In what year did the Ministry of Magic pass Clause Three of the Wand Ban prohibiting non-humans from carrying wands?",
+    "That 1631 decree drew a sharp legal divide that continues to fuel unrest across the Highlands today."
+  ]
+});
+
+window.lessons.push({
+  "id": "5.4",
+  "unit": 5,
+  "title": "The Three Supreme Cores of British Wandlore",
+  "script": [
+    "Earlier we talked about how British wandmakers gradually left behind unpredictable materials like Kelpie hair and settled on three supreme cores. Today we are going to look closely at what sits inside almost every wand in this room. Unicorn hair, dragon heartstring, and phoenix feather.",
+    "Let us start with unicorn hair. If you want reliability, this is your core. Unicorn hair produces the most consistent magic of the three and is the least likely to suffer from sudden fluctuations or blockages. It forms a fierce, lasting bond with its original owner and resists turning toward the Dark Arts. The trade-off is raw power. A unicorn hair wand will not produce the flashiest fireworks on its own, and if it is severely mishandled, the hair can actually grow melancholy and die, forcing the owner to seek a replacement.",
+    "Dragon heartstring sits at the opposite end of the spectrum. Wands with dragon heartstring produce the greatest raw power and are capable of truly flamboyant spellwork. They learn quickly and bond strongly with whoever currently holds them, which makes them popular with ambitious duelists. However, that eagerness comes with risks. Dragon heartstring wands are more prone to dramatic accidents when handled carelessly, and because they adapt so easily to a new master, they can be won in a duel and turned toward the Dark Arts far more readily than unicorn hair.",
+    "Finally, we have phoenix feather, the rarest of the three supreme cores. Phoenix feather wands are notoriously picky about who they choose and often take longer than the others to reveal their full potential. Once that partnership matures, however, they command the widest range of magic and have even been known to act on their own initiative in moments of extreme danger. Three cores, three distinct temperaments, and no single right choice."
+  ],
+  "discussion": [
+    [
+      "Unicorn hair wands are steady and loyal, yet they lack the raw power of dragon heartstring and can actually die if mishandled. Why would a student prefer a steady, loyal core over a more powerful one?",
+      "In complex subjects like Transfiguration or Potions, precision and consistency matter far more than raw force, and knowing your wand will not easily turn against you offers real peace of mind."
+    ],
+    [
+      "Dragon heartstring wands learn quickly and bond closely with their current owner, yet they switch allegiance rapidly if lost in a duel. Does that make dragon heartstring an ideal partner for an Auror, or a dangerous liability?",
+      "It is a double-edged sword because an Auror gains tremendous offensive power in a crisis, yet if they are disarmed even once, their opponent immediately gains a loyal, high-powered weapon."
+    ],
+    [
+      "Phoenix feather wands sometimes act on their own initiative when their owner is in danger. Would you trust a wand that occasionally makes decisions without waiting for an incantation?",
+      "While an independent wand could save your life when you are cornered, relying on unpredictable bursts of magic can also complicate delicate spellwork when strict control is needed."
+    ]
+  ],
+  "house": [
+    "Of Ollivander’s three supreme cores, which one is the hardest to turn toward the Dark Arts and produces the most consistent magic?",
+    "Unicorn hair produces the steadier magic of the three and strongly resists the Dark Arts."
+  ]
+});
+
+window.lessons.push({
+  "id": "5.5",
+  "unit": 5,
+  "title": "Rare, Regional, and Unusual Cores Across the Globe",
+  "script": [
+    "If you spend your entire life in Britain, it is easy to assume that unicorn hair, dragon heartstring, and phoenix feather are the only serious cores in the world. Step off the boat in North America or eastern Europe, however, and you will quickly discover that wandlore speaks many different dialects.",
+    "Across the Atlantic, early North American wandmakers worked with the magical creatures native to their own forests and skies. At Ilvermorny School of Witchcraft and Wizardry, founders Isolt Sayre and James Steward crafted student wands using Wampus cat hair, Snallygaster heartstring, and Jackalope antler. Other master American wandmakers favored Thunderbird tail feathers, which produce wands adept at sensing approaching danger and casting powerful weather magic, or Horned Serpent horn, an exceptionally sensitive core that vibrates or emits a low musical note to warn its owner of nearby threats and reacts strongly to Parseltongue.",
+    "Back in Europe, famous continental makers like Mykew Gregorovitch have experimented with materials that Ollivander would never touch. Veela hair, for example, produces extraordinarily temperamental wands that respond intensely to their owner’s emotions. Some continental makers have even used coral, while older British traditions occasionally relied on troll whisker, though modern wandmakers widely consider troll whisker far inferior to the three supreme cores.",
+    "Then there is the rarest and most controversial core in recorded wandlore. Thestral tail hair. Deeply tied to death and mortality, Thestral hair is notoriously unstable and nearly impossible to master. Legend holds that only a witch or wizard who has truly come to terms with death can wield such a wand without disaster. Whether you travel to Massachusetts or the Balkans, a wand core always reflects the magic and mindset of the land that shaped it."
+  ],
+  "discussion": [
+    [
+      "North American cores like Horned Serpent horn and Thunderbird tail feather actively warn their owners of danger through musical notes or storm senses. How would carrying a wand that alerts you to threats change the way a witch or wizard approaches exploration or combat?",
+      "A wand that acts as an early warning system makes ambushes much harder to pull off, allowing the caster to prepare defensive charms before an enemy even draws."
+    ],
+    [
+      "Veela hair wands are known for being highly temperamental and sensitive to emotion. In what situations might an emotionally reactive wand be an advantage, and when would it become a hazard?",
+      "In high-stakes duels where fierce determination fuels spellwork, a reactive wand could amplify a caster’s resolve, whereas in delicate Charm work, sudden frustration could cause the spell to misfire."
+    ],
+    [
+      "Legend states that a wand with a Thestral tail hair core can only be mastered by someone who truly accepts death. Why do you think rare magical materials so often require a specific psychological mindset rather than just strong wandwork?",
+      "Magical cores retain echoes of the creatures they came from, so wielding a core tied to mortality or fierce pride requires a caster whose own character aligns with that nature rather than fighting against it."
+    ]
+  ],
+  "house": [
+    "Which North American wand core is known for vibrating or emitting a low musical note to warn its owner of danger?",
+    "Horned serpent horn is famous for sounding a low musical warning note whenever danger approaches."
+  ]
+});
+
+window.lessons.push({
+  "id": "6.1",
+  "unit": 6,
+  "title": "From the Wizards' Council to the British Ministry of Magic",
+  "script": [
+    "When you receive an owl from the Ministry of Magic today, it feels as though that sprawling bureaucracy beneath Whitehall has been running magical Britain since the dawn of time. In truth, the Ministry is barely two centuries old, born out of crisis rather than careful planning. For hundreds of years prior to 1692, British wizardkind was governed by the Wizards' Council, a loose assembly of prominent witches and wizards that functioned largely as an advisory body and judicial court. The Council worked well enough when magical folk lived openly alongside Muggles, yet it lacked the manpower, structure, and enforcement arms needed to hide an entire civilization overnight.",
+    "When the International Statute of Secrecy was signed in 1692, the Wizards' Council collapsed under the sheer scale of the task. In 1696, magical leaders replaced it with the modern Ministry of Magic, electing Ulick Gamp as the very first Minister for Magic. Gamp faced an extraordinary challenge, calming a panicked population while organizing brand-new departments to police secrecy, manage magical transport, and maintain quiet communication with the Muggle Prime Minister. Over the generations since Gamp, the Ministry has grown into seven major departments, overseen today in 1690 by Minister Faris Spavin, who has already held office for twenty-five years. What began as an emergency task force to enforce secrecy has become the permanent, unyielding architecture of British magical law."
+  ],
+  "discussion": [
+    [
+      "The Wizards' Council governed Britain for centuries before collapsing in 1692 when the Statute of Secrecy required constant law enforcement. Why does a system built on loose traditions fail when a society suddenly faces an external emergency?",
+      "Informal councils rely on voluntary cooperation and slow consensus, whereas enforcing secrecy nationwide required dedicated officers, clear chain of command, and immediate funding."
+    ],
+    [
+      "Unlike Muggle governments, where prime ministers change every few years, Minister Faris Spavin has held office since 1665 and will remain until he chooses to step down or loses support. What are the advantages and dangers of allowing a single Minister to govern for decades?",
+      "Long tenures provide steady institutional memory and prevent constant policy reversals, yet they can also breed complacency and make the government slow to respond to new crises like the unrest in the Highlands."
+    ],
+    [
+      "Ulick Gamp had to establish quiet diplomatic contact with the Muggle Prime Minister right after the Statute of Secrecy took effect. Why is a secret line of communication between magical and non-magical leaders necessary even when the two worlds are legally separated?",
+      "Major magical disasters, escaped creatures, or dark wizard attacks inevitably spill into the Muggle world, so both leaders need a way to coordinate cover stories and prevent widespread panic."
+    ]
+  ],
+  "house": [
+    "Who was elected as the very first Minister for Magic when the British Ministry was founded in 1696?",
+    "Ulick Gamp served as our first Minister for Magic following the Statute of Secrecy."
+  ]
+});
+
+window.lessons.push({
+  "id": "6.2",
+  "unit": 6,
+  "title": "MACUSA and the Birth of North American Magical Governance",
+  "script": [
+    "If you think the British Ministry of Magic has strict rules about secrecy, try crossing the Atlantic. In North America, magical governance grew out of a far harsher crucible, shaping a government that treats non-magical relations with extreme caution.",
+    "In 1693, in the immediate aftermath of the Salem Witch Trials, representatives from magical communities across North America gathered to establish the Magical Congress of the United States of America, known simply as MACUSA. Unlike the British Ministry, which maintained a quiet diplomatic link with the Muggle Prime Minister, MACUSA chose total separation from the start. Its very first President, Josiah Jackson, immediately recruited twelve volunteer Aurors to hunt down the Scourers, ruthless mercenary wizards who had betrayed fellow magical folk to Muggle witch-hunters for profit.",
+    "That deep-seated distrust hardened permanently in 1790 following a catastrophic breach of secrecy caused by the daughter of MACUSA’s Keeper of Treasure and Dragots. In response, President Emily Rappaport enacted Rappaport’s Law, enforcing absolute segregation between magical and non-magical communities. Under this law, which remains strictly enforced today in 1690, North American witches and wizards are forbidden from befriending or marrying No-Majs, and every citizen must carry a wand permit.",
+    "Where the British Ministry relies on Obliviators and quiet coordination, MACUSA built its entire identity around strict separation and constant vigilance."
+  ],
+  "discussion": [
+    [
+      "MACUSA’s first major act under President Josiah Jackson was recruiting twelve Aurors to hunt down the Scourers, rogue wizards who sold out their own kind during the witch trials. How does being founded during an internal betrayal shape a government’s laws centuries later?",
+      "A government born out of betrayal naturally prioritizes strict security, registration, and harsh punishments for anyone who threatens secrecy, even long after the original danger has passed."
+    ],
+    [
+      "Under Rappaport’s Law, North American witches and wizards are legally barred from marrying or even befriending No-Majs. Do you think total segregation makes secrecy easier to protect, or does it create unnecessary isolation and resentment?",
+      "Strict separation reduces accidental slips in daily conversation, yet forbidding natural friendships forces magical citizens to live double lives and breeds deep mistrust toward non-magical neighbors."
+    ],
+    [
+      "Notice that in North America, magical folk require official wand permits and answer to a unicameral congress rather than a hereditary council. Why did North American magical institutions evolve differently from British traditions?",
+      "North America had a vast frontier with fewer entrenched pure-blood manors and far more rogue criminals fleeing European law, requiring a centralized system built around permits and rapid law enforcement."
+    ]
+  ],
+  "house": [
+    "What is the name of the strict 1790 statute enacted by President Emily Rappaport that forbade North American wizards from befriending or marrying No-Majs?",
+    "Rappaport’s Law enforced complete segregation across North America for generations."
+  ]
+});
+
+window.lessons.push({
+  "id": "6.3",
+  "unit": 6,
+  "title": "The International Confederation of Wizards and Global Diplomacy",
+  "script": [
+    "Every wizarding nation guards its borders and writes its own laws, yet magic has never respected lines drawn on a map. A runaway dragon in Romania, an illegal Portkey network in France, or a major breach of secrecy in New York can threaten wizardkind across every continent within hours. To manage those shared risks, magical governments answer to a supreme global body, the International Confederation of Wizards. First convened in the late seventeenth century to draft and ratify the International Statute of Secrecy, the Confederation functions as both a diplomatic assembly and a high regulatory council. Every nation with a recognized magical government sends delegates to debate creature reserves, international Quidditch regulations, and trade tariffs.",
+    "At the head of this body sits the Supreme Mugwump, a title of immense prestige held by witches and wizards recognized for international statesmanship. While the Confederation rarely interferes in local domestic laws, it holds serious authority when a national Ministry fails to uphold global secrecy. In 1709, for instance, British Minister Damocles Rowle was censured by the Confederation and forced to step down after his aggressive anti-Muggle policies threatened to expose magic across Europe. Even the proudest Ministry must ultimately answer to the wider magical world, reminding us that secrecy is a collective burden shared by every wand-bearer on earth."
+  ],
+  "discussion": [
+    [
+      "In 1709, the International Confederation of Wizards pressured British Minister Damocles Rowle into resigning because his anti-Muggle policies endangered global secrecy. Should an international council have the authority to remove a nation’s leader when their actions put neighboring countries at risk?",
+      "Because a single breach of the Statute of Secrecy cannot be contained within one country’s borders, international oversight is essential when a reckless leader threatens the safety of wizards worldwide."
+    ],
+    [
+      "In 1733, the Confederation added Clause 73 to the Statute of Secrecy, making each national government strictly responsible for concealing all magical creatures within its borders. Why was assigning clear national responsibility so vital for protecting rare beasts?",
+      "Before Clause 73, countries could blame neighboring Ministries when dangerous creatures wandered across borders, so establishing clear accountability forced every government to fund proper reserves and containment teams."
+    ],
+    [
+      "When local crises erupt, such as goblin unrest in the Scottish Highlands today, should the British Ministry handle the matter entirely on its own, or invite observers from the International Confederation of Wizards?",
+      "Handling domestic unrest internally protects national pride and avoids outside interference, though inviting international observers can prevent a local conflict from spiraling out of control."
+    ]
+  ],
+  "house": [
+    "What official title is given to the presiding leader of the International Confederation of Wizards?",
+    "The Supreme Mugwump presides over the International Confederation of Wizards and coordinates global magical diplomacy."
+  ]
+});
+
+window.lessons.push({
+  "id": "7.1",
+  "unit": 7,
+  "title": "Beauxbatons Academy of Magic and Durmstrang Institute",
+  "script": [
+    "While Hogwarts has shaped magical Britain for nearly a thousand years, two other venerable institutions have anchored European wizarding education for just as long. Beauxbatons Academy of Magic in the French Pyrenees and Durmstrang Institute in the far north of Europe. Together with Hogwarts, these three schools formed the Triwizard Tournament in the late thirteenth century, a competition meant to foster international fellowship that was eventually suspended due to an unacceptably high death toll.",
+    "Beauxbatons, housed in a glittering chateau surrounded by formal gardens sculpted out of the mountainside, is famed for its elegance, refined charmwork, and deep tradition of alchemy. Its funding comes largely from the gold produced by its most famous alumnus, Nicolas Flamel, and his wife Perenelle, whose fountain sits in the academy grounds. Students from France, Spain, Portugal, the Netherlands, Luxembourg, and Belgium study within its marble halls.",
+    "Durmstrang Institute sits at the opposite extreme of climate and reputation. Concealed somewhere in the mountainous regions of northern Scandinavia, Durmstrang guards its exact location so fiercely that visitors have their memories erased upon departure. Known for its rigorous martial discipline, broomstick mastery, and an unapologetic focus on the Dark Arts rather than mere defense against them, Durmstrang has historically refused admission to Muggle-borns, reflecting a much harsher strain of traditionalism than its western neighbors."
+  ],
+  "discussion": [
+    [
+      "Beauxbatons emphasizes refinement and alchemy, while Durmstrang focuses heavily on martial discipline and the Dark Arts. How does the surrounding geography and climate of a magical school shape the kind of magic its students master?",
+      "Schools located in harsh, unforgiving regions naturally prioritize survival magic, combat readiness, and physical endurance, whereas wealthy, temperate academies can devote greater energy to artistic charms and theoretical alchemy."
+    ],
+    [
+      "Durmstrang erases the memories of every visitor who leaves its grounds so its location can never be mapped. What are the advantages of total institutional secrecy, and what does a school lose when it isolates itself from the wider magical world?",
+      "Complete secrecy protects the school from outside interference and political raids, yet cutting off visitors also limits scholarly exchange and breeds suspicion among neighboring Ministries."
+    ],
+    [
+      "The Triwizard Tournament was created to build friendship among Hogwarts, Beauxbatons, and Durmstrang, yet it had to be discontinued after too many champions died. Why do friendly competitions between rival magical institutions so easily turn dangerous?",
+      "National pride and the desire to prove one school’s curriculum superior push young duelists to take reckless risks rather than treating the tournament as a cooperative exercise."
+    ]
+  ],
+  "house": [
+    "Which famous alchemist and Beauxbatons alumnus funded much of the academy’s chateau and grounds?",
+    "Nicolas Flamel financed the construction and upkeep of Beauxbatons Academy of Magic, and a fountain named in honor of him and his wife still stands on the grounds."
+  ]
+});
+
+window.lessons.push({
+  "id": "7.2",
+  "unit": 7,
+  "title": "Ilvermorny School of Witchcraft and Wizardry",
+  "script": [
+    "Across the Atlantic Ocean atop Mount Greylock in Massachusetts stands Ilvermorny School of Witchcraft and Wizardry, an institution whose founding story reads like a legend out of early colonial history. Founded in the seventeenth century by Isolt Sayre, an Irish witch fleeing persecution from her own pure-blood aunt, and James Steward, a No-Maj stonemason, Ilvermorny began as a rough stone cottage with only two adoptive sons as students.",
+    "Because James Steward could not perform magic himself, Ilvermorny developed a distinctly democratic ethos from its earliest days, welcoming No-Maj-born students on equal footing with pure-bloods. Rather than a Sorting Hat, prospective students stand before four wooden carvings representing magical creatures of North America. Horned Serpent, Wampus, Thunderbird, and Pukwudgie. The carvings react to the student, sometimes even competing for a student’s favor before the child chooses which house to join.",
+    "Even the daily customs at Ilvermorny reflect North America’s strict laws regarding secrecy. Unlike Hogwarts students, who carry their wands on the Hogwarts Express and through London streets, Ilvermorny students must leave their wands at school during holiday breaks until they come of age at seventeen, ensuring no accidental magic breaches Rappaport’s Law in front of No-Maj neighbors."
+  ],
+  "discussion": [
+    [
+      "Ilvermorny was co-founded by an Irish witch and a No-Maj stonemason who could not cast a single spell. How did having a non-magical founder shape Ilvermorny’s attitudes toward blood status and education?",
+      "Having a respected No-Maj co-founder made blood-purity prejudice unthinkable at Ilvermorny, establishing equality between magical and non-magical backgrounds as a foundational principle."
+    ],
+    [
+      "At Ilvermorny, if more than one house carving reacts to a student, the student gets to choose which house they join. How does giving a young witch or wizard a voice in their sorting compare to Hogwarts, where the Sorting Hat makes the final decision?",
+      "Allowing students to choose gives them immediate ownership over their education and identity, whereas the Sorting Hat often pushes students into houses that challenge their hidden potential rather than matching their personal preferences."
+    ],
+    [
+      "Ilvermorny students are required to leave their wands at school during summer holidays until they turn seventeen. Would a similar rule work at Hogwarts, or would British wizarding families refuse to accept it?",
+      "British wizarding families would strongly resist surrendering their children’s wands at King’s Cross, as wand ownership in Britain is treated as a personal right rather than a government-issued permit."
+    ]
+  ],
+  "house": [
+    "Atop which mountain in Massachusetts is Ilvermorny School of Witchcraft and Wizardry located?",
+    "Ilvermorny stands hidden atop Mount Greylock in western Massachusetts, concealed from No-Maj eyes by powerful enchantment wreaths."
+  ]
+});
+
+window.lessons.push({
+  "id": "7.3",
+  "unit": 7,
+  "title": "Castelobruxo, Uagadou, and Mahoutokoro",
+  "script": [
+    "European and North American traditions represent only a fraction of global wizarding education. Across South America, Africa, and East Asia, three ancient schools demonstrate that magic can be taught through methods vastly different from the British model. Deep within the Brazilian rainforest stands Castelobruxo, an imposing golden temple that appears to Muggle eyes as mere overgrown ruins. Protected by small, mischievous forest spirits known as Caipora, Castelobruxo is world-renowned for Herbology and Magizoology, drawing exchange students from Europe who wish to study the rare flora and fauna of the Amazon basin.",
+    "In Uganda, carved directly into the mist-shrouded Mountains of the Moon, sits Uagadou, the largest of all wizarding schools. Uagadou is famous for producing masters of Astronomy, Alchemy, and Self-Transfiguration, yet its most remarkable distinction is that its students cast nearly all their magic without wands, channeling spells through hand gestures and finger movements instead.",
+    "Finally, perched on the uninhabited volcanic island of Minami Iwo Jima in Japan is Mahoutokoro, the smallest of the major international schools. Accepting students from age seven as day pupils who commute daily on the backs of giant storm petrels, Mahoutokoro presents incoming students with enchanted robes that grow as they do and gradually change color as the wearer’s magical knowledge deepens, turning gold when top marks are achieved and turning white only if a student betrays the Japanese magical code or practices Dark magic."
+  ],
+  "discussion": [
+    [
+      "Students at Uagadou master complex magic using only hand gestures rather than wands. What does Uagadou’s curriculum reveal about whether wands are a true necessity for advanced wizardry?",
+      "Uagadou proves that wands are helpful focusing tools rather than strict necessities, showing that disciplined training allows witches and wizards to channel powerful magic directly through the body."
+    ],
+    [
+      "At Mahoutokoro, a student’s enchanted robes automatically change color to reflect their academic mastery and turn white if they dabble in the Dark Arts. How would wearing robes that publicly display your grades and moral conduct change student behavior at Hogwarts?",
+      "Publicly visible robes would create intense social pressure to excel academically and avoid rule-breaking, leaving no room to hide poor study habits or forbidden experiments."
+    ],
+    [
+      "Castelobruxo relies on native forest spirits called Caipora to guard its grounds, while Mahoutokoro uses giant storm petrels to transport young day students across the ocean. Why do magical schools outside Europe so often integrate local magical creatures directly into daily school operations?",
+      "Working alongside native magical creatures reflects a philosophy of living in harmony with the local magical environment rather than relying solely on defensive walls and concealment wards."
+    ]
+  ],
+  "house": [
+    "At which ancient African wizarding school do students learn to cast complex magic primarily without wands?",
+    "Uagadou, located in Uganda’s Mountains of the Moon, is renowned worldwide for teaching wandless magic alongside Astronomy and Self-Transfiguration."
+  ]
+});
+
+'use strict';
+
+const units = window.units;
+const lessons = window.lessons;
+const lessonsById = new Map(lessons.map(lesson => [lesson.id, lesson]));
+const search = document.querySelector('#search');
+const unitsList = document.querySelector('#units-list');
+const pane = document.querySelector('#lesson-pane');
+const status = document.querySelector('#status');
+const favoriteFilter = document.querySelector('#favorites');
+const untaughtFilter = document.querySelector('#untaught');
+const storageKey = 'hogwarts-historical-register-progress';
+
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    return new Map(Object.entries(saved ?? {}));
+  } catch {
+    return new Map();
+  }
+}
+
+const progress = loadProgress();
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function link(className, label, destination) {
+  const node = element('a', className, label);
+  node.href = '#' + destination;
+  return node;
+}
+
+function button(label, pressed, onClick) {
+  const node = element('button', '', label);
+  node.type = 'button';
+  node.setAttribute('aria-pressed', pressed);
+  node.addEventListener('click', onClick);
+  return node;
+}
+
+function pressState(control) {
+  return control.getAttribute('aria-pressed') === 'true';
+}
+
+function normalize(text) {
+  return text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+}
+
+const searchText = new Map(lessons.map(lesson => {
+  const unit = units.find(unit => unit.number === lesson.unit);
+  const questions = [...lesson.discussion.map(([question]) => question), lesson.house[0]];
+  const searchableText = [lesson.id, lesson.title, unit.title, ...lesson.script, ...questions];
+  return [lesson.id, normalize(searchableText.join(' '))];
+}));
+
+function matches(lesson, terms) {
+  const state = progress.get(lesson.id);
+  return (!pressState(favoriteFilter) || state?.favorite)
+    && (!pressState(untaughtFilter) || !state?.taught)
+    && terms.every(term => searchText.get(lesson.id).includes(term));
+}
+
+function updateProgress() {
+  const taught = lessons.filter(lesson => progress.get(lesson.id)?.taught).length;
+  document.querySelector('#progress').textContent = `${taught} / ${lessons.length} taught`;
+}
+
+function renderUnits(selected, results) {
+  unitsList.replaceChildren();
+  for (const unit of units) {
+    const count = results.filter(lesson => lesson.unit === unit.number).length;
+    const item = element('li');
+    const unitLink = link('unit-link', '', 'unit-' + unit.number);
+    if (selected.number === unit.number) unitLink.setAttribute('aria-current', 'true');
+    unitLink.append(
+      element('span', 'unit-number', 'Unit ' + unit.number),
+      element('span', 'unit-title', unit.title),
+      element('span', 'unit-count', count + (count === 1 ? ' lesson' : ' lessons'))
+    );
+    item.append(unitLink);
+    unitsList.append(item);
+  }
+}
+
+function renderMenu(unit, results, filtering) {
+  const menu = element('div', 'lesson-menu');
+  menu.append(element('div', 'unit-number', 'Unit ' + unit.number));
+  const heading = element('h2', '', unit.title);
+  heading.tabIndex = -1;
+  menu.append(heading);
+
+  const displayed = results.filter(lesson => lesson.unit === unit.number);
+  if (!displayed.length) {
+    menu.append(element('p', 'empty', 'No lessons in this unit match your search or filters.'));
+  }
+
+  const list = element('ul', 'lesson-list');
+  for (const lesson of displayed) {
+    const item = element('li');
+    const entry = link('lesson-link', '', 'lesson-' + lesson.id);
+    const state = progress.get(lesson.id);
+    const labels = [state?.favorite && 'Favorite', state?.taught && 'Taught'].filter(Boolean);
+    entry.append(
+      element('span', 'lesson-number', lesson.id),
+      element('span', 'lesson-title', lesson.title),
+      element('span', 'lesson-state', labels.join(' · '))
+    );
+    item.append(entry);
+    list.append(item);
+  }
+  menu.append(list);
+  pane.replaceChildren(menu);
+  if (filtering) {
+    status.textContent = `${displayed.length} matches in Unit ${unit.number}, ${results.length} across all units.`;
+  }
+}
+
+function answerDisclosure(label, answer) {
+  const disclosure = element('details');
+  disclosure.append(element('summary', '', label), element('p', '', answer));
+  return disclosure;
+}
+
+function section(title, id) {
+  const part = element('section');
+  part.id = id;
+  part.append(element('h3', '', title));
+  return part;
+}
+
+function renderLesson(unit, lesson) {
+  const header = element('header', 'lesson-header');
+  const heading = element('h2', '', lesson.title);
+  heading.tabIndex = -1;
+  header.append(link('back', '‹ ' + unit.title, 'unit-' + unit.number),
+    element('div', 'lesson-number', 'Lesson ' + lesson.id), heading);
+
+  const actions = element('div', 'lesson-actions');
+  const state = progress.get(lesson.id) ?? {};
+  for (const [key, inactive, active] of [
+    ['favorite', 'Favorite', 'Favorited'],
+    ['taught', 'Mark as taught', 'Marked as taught']
+  ]) {
+    const control = button(state[key] ? active : inactive, Boolean(state[key]), () => {
+      state[key] = !state[key];
+      progress.set(lesson.id, state);
+      control.setAttribute('aria-pressed', state[key]);
+      control.textContent = state[key] ? active : inactive;
+      updateProgress();
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(progress)));
+      } catch {
+        status.textContent = 'Changes will last until this page is closed or refreshed.';
+      }
+    });
+    actions.append(control);
+  }
+
+  const jumps = element('nav', 'jumps');
+  jumps.setAttribute('aria-label', 'Lesson sections');
+  for (const [name, id] of [
+    ['Teaching script', 'teaching-script'],
+    ['Discussion', 'discussion'],
+    ['House point question', 'house-point']
+  ]) {
+    const jump = link('', name, id);
+    jump.addEventListener('click', event => {
+      event.preventDefault();
+      const target = document.querySelector('#' + id + ' h3');
+      target.tabIndex = -1;
+      target.focus();
+      target.scrollIntoView({block: 'start'});
+    });
+    jumps.append(jump);
+  }
+  header.append(actions, jumps);
+
+  const paper = element('article', 'paper');
+  const script = section('Teaching script', 'teaching-script');
+  for (const paragraph of lesson.script) script.append(element('p', '', paragraph));
+
+  const discussion = section('Discussion', 'discussion');
+  for (const [question, answer] of lesson.discussion) {
+    discussion.append(element('p', 'prompt', question), answerDisclosure('Reveal discussion notes', answer));
+  }
+
+  const house = section('House point question', 'house-point');
+  house.append(element('p', 'prompt', lesson.house[0]), answerDisclosure('Reveal answer', lesson.house[1]));
+  paper.append(script, discussion, house);
+
+  const footer = element('nav', 'lesson-footer');
+  footer.setAttribute('aria-label', 'Lessons in this unit');
+  const neighbors = lessons.filter(candidate => candidate.unit === unit.number);
+  const position = neighbors.indexOf(lesson);
+  if (position > 0) footer.append(link('action', '‹ Previous lesson', 'lesson-' + neighbors[position - 1].id));
+  if (position < neighbors.length - 1) footer.append(link('action', 'Next lesson ›', 'lesson-' + neighbors[position + 1].id));
+  pane.replaceChildren(header, paper, footer);
+}
+
+let activeUnit = units[0];
+let activeLesson;
+
+function readRoute() {
+  const route = location.hash.slice(1);
+  if (route.startsWith('lesson-')) {
+    activeLesson = lessonsById.get(route.slice(7));
+    activeUnit = units.find(unit => unit.number === activeLesson?.unit) ?? units[0];
+  } else if (route.startsWith('unit-') || !route) {
+    activeLesson = undefined;
+    activeUnit = units.find(unit => String(unit.number) === route.slice(5)) ?? units[0];
+  }
+}
+
+function focusPane() {
+  pane.querySelector('h2').focus({preventScroll: true});
+  pane.scrollIntoView({block: 'start'});
+}
+
+function render({fromFilter = false, focusHeading = false} = {}) {
+  const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+  const filtering = Boolean(terms.length || pressState(favoriteFilter) || pressState(untaughtFilter));
+  const results = lessons.filter(lesson => matches(lesson, terms));
+  if (fromFilter) {
+    const targetUnit = results.some(lesson => lesson.unit === activeUnit.number)
+      ? activeUnit.number
+      : (results[0]?.unit ?? activeUnit.number);
+    activeUnit = units.find(unit => unit.number === targetUnit);
+    activeLesson = undefined;
+    history.replaceState(null, '', '#unit-' + activeUnit.number);
+  }
+  renderUnits(activeUnit, results);
+  updateProgress();
+  if (activeLesson) renderLesson(activeUnit, activeLesson);
+  else renderMenu(activeUnit, results, filtering);
+  if (focusHeading) focusPane();
+}
+
+search.addEventListener('input', () => render({fromFilter: true}));
+for (const filter of [favoriteFilter, untaughtFilter]) {
+  filter.addEventListener('click', () => {
+    filter.setAttribute('aria-pressed', !pressState(filter));
+    render({fromFilter: true});
+  });
+}
+unitsList.addEventListener('click', event => {
+  const unitLink = event.target.closest('.unit-link');
+  if (unitLink && unitLink.hash === location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    focusPane();
+  }
+});
+window.addEventListener('hashchange', () => {
+  if (/^#(?:unit-|lesson-)|^$/.test(location.hash)) {
+    readRoute();
+    render({focusHeading: true});
+  }
+});
+readRoute();
+render();
+if (activeLesson) requestAnimationFrame(focusPane);
+</script>
+</body>
+</html>
