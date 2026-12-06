@@ -9,7 +9,7 @@ const pane = document.querySelector('#lesson-pane');
 const status = document.querySelector('#status');
 const favoriteFilter = document.querySelector('#favorites');
 const untaughtFilter = document.querySelector('#untaught');
-const storageKey = 'hogwarts-historical-curriculum-progress';
+const storageKey = 'hogwarts-historical-register-progress';
 
 function loadProgress() {
   try {
